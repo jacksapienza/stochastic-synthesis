@@ -46,13 +46,43 @@ c.getn(0, 3, { |values| values.postln });
 	var switch = Dswitch1([ dir, 1.0, -1.0], index);
 	var writeDir = Dbufwr(switch, c, 1);
 	var valAmp = amp + (Dwhite(0.1, 0.4, inf)*writeDir);
-	var valDur = Dbrown(0.1, 400, 5, inf)*SampleDur.ir;
+	var valDur = Dbrown(0.1, 4, 0.5, inf)*SampleDur.ir;
 	var writeAmp = Dbufwr(valAmp, c, 0);
 
 	DemandEnvGen.ar(writeAmp, valDur, shape: 1)*0.2;
-}.plot(5);
+}.plot(2);
 )
 
+// alternanza deterministica SGB:
+(
+{
+	var dir = Dbufrd(c, 1);
+	var amp = Dbufrd(c, 0);
+	var upper = amp >= 0.8;
+	var lower = amp <= -0.8;
+	var index = (lower + (upper*2));
+	var switch = Dswitch1([ dir, 1.0, -1.0], index);
+	var writeDir = Dbufwr(switch, c, 1);
+	// per rendere il suono meno rumoroso posso anche lavorare sulle ampiezze.
+	// Riducendo la variazione stocastica del frammento
+	var valAmp = amp + (Dwhite(0.14, 0.17, inf)*writeDir);
+	var valDur = [
+    Dbrown(20, 50, 4, inf),
+    Dbrown(1, 3, 0.001, inf)
+	] * SampleDur.ir;
+	var durIndex = Diwhite(0, 1, inf);
+	var switchDur = Dswitch1([ valDur[0], valDur[1]], Demand.kr(Impulse.kr(60), 0,
+		Dseq([
+			Dseries(0,0,Diwhite(3, 7, inf)),
+			Dseries(1,0,Diwhite(1, 11, inf))
+		], inf))
+	);
+	var writeAmp = Dbufwr(valAmp, c, 0);
+
+	DemandEnvGen.ar(writeAmp, switchDur, shape: 1)*0.4!2;
+
+}.play;
+)
 
 
 
