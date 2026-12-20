@@ -59,3 +59,31 @@ The autoregressive model replaces explicit direction switching with a linear fee
 - Investigation of oscillatory behaviour through complex-conjugate poles.
 
 Experimental observations and theoretical predictions should be documented separately and validated through reproducible tests.
+
+## 2026-12-20 — Second-order autoregressive synthesis
+
+### Phase 03 — AR(2) and circular state memory
+
+- Extension of the autoregressive architecture to a second-order model.
+- Initial coefficients: φ₁ = 1.5, φ₂ = −0.7.
+- Uniform innovations between −0.1 and 0.1.
+- Exploration of recursive state management using demand-rate buffer operations.
+- Identification of evaluation-order issues and repeated demand requests.
+- Introduction of a two-cell circular buffer.
+- Replacement of physical state shifting with alternating read and write indices.
+- Independent Dseq streams for buffer addressing.
+- Reduction to a single buffer write per breakpoint.
+
+### Debugging methodology
+
+- Deterministic testing through constant innovations.
+- Numerical inspection using Demand.kr and Poll.
+- Non-invasive buffer inspection using Buffer.getn.
+- Explicit synchronization of buffer initialization through Server.sync.
+
+### Pending validation
+
+- Verify synchronization of independent demand-rate index streams.
+- Compare generated values against the theoretical AR(2) recurrence.
+- Investigate spectral properties and oscillatory behaviour.
+- Generalize circular state memory to AR(p).

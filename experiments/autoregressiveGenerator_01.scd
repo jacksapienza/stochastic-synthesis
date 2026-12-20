@@ -10,7 +10,7 @@ b.getn(0, 1, { |values| values.postln });
 {
 
 	var amp = Dbufrd(b, 0);
-	// prova 0; -0.9; 0.5;
+	// prova 0.99; 0; -0.99; 0.5;
 	var coeffAR = 0.99;
 	var innov = Dwhite(-0.1, 0.1, inf);
 	var valAmp = (amp*coeffAR) + innov;
