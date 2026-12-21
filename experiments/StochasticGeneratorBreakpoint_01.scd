@@ -65,7 +65,7 @@ c.getn(0, 3, { |values| values.postln });
 	var writeDir = Dbufwr(switch, c, 1);
 	// per rendere il suono meno rumoroso posso anche lavorare sulle ampiezze.
 	// Riducendo la variazione stocastica del frammento
-	var valAmp = amp + (Dwhite(0.14, 0.17, inf)*writeDir);
+	var valAmp = amp + (Dwhite(0.12, 0.17, inf)*writeDir);
 	var valDur = [
     Dbrown(20, 50, 4, inf),
     Dbrown(1, 3, 0.001, inf)

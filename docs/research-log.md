@@ -87,3 +87,110 @@ Experimental observations and theoretical predictions should be documented separ
 - Compare generated values against the theoretical AR(2) recurrence.
 - Investigate spectral properties and oscillatory behaviour.
 - Generalize circular state memory to AR(p).
+
+## 2026-12-21 — Autoregressive duration modelling and pole-based parametrization
+
+### Phase 04 — Autoregressive breakpoint durations
+
+Extension of the event-based synthesis architecture through an independent AR(1) process controlling breakpoint durations.
+
+The duration process is defined as:
+
+\[
+d*n = \mu_d(1-\psi)+\psi d*{n-1}+\eta_n
+\]
+
+Development of a statistical parametrization based on:
+
+- Stationary mean duration.
+- Desired stationary standard deviation.
+- Autoregressive coefficient.
+- Uniform innovation distribution.
+- Explicit control of duration positivity.
+
+For uniformly distributed innovations over the interval [-a, a], the innovation amplitude is derived from the desired stationary standard deviation:
+
+\[
+a=\sigma_d\sqrt{3(1-\psi^2)}
+\]
+
+### Duration positivity constraint
+
+Derivation of an upper bound for the admissible stationary standard deviation:
+
+\[
+\sigma\_{\max}=
+\frac{\mu_d(1-|\psi|)}
+{\sqrt{3(1-\psi^2)}}
+\]
+
+Implementation of parameter-domain limiting rather than output clipping, preserving the linear autoregressive structure.
+
+A safety factor of 0.99 is applied to the theoretical upper bound.
+
+The constraint assumes stable, fixed coefficients and appropriate initialization of the duration state.
+
+### Phase 05 — Combined autoregressive architectures
+
+Implementation and exploration of two synthesis configurations:
+
+- AR(1) amplitude process + AR(1) duration process.
+- AR(2) amplitude process + AR(1) duration process.
+
+Both architectures use independent stochastic innovations, demand-rate recursive state updates and linear interpolation through `DemandEnvGen`.
+
+### Preliminary perceptual observations
+
+- Positive amplitude coefficients close to unity produce predominantly low-frequency stochastic behaviour.
+- Negative amplitude coefficients favour alternating trajectories and higher-frequency spectral concentration.
+- Negative duration coefficients introduce alternating temporal deviations around the stationary mean.
+- Combined negative amplitude and duration coefficients produce perceptually interesting stochastic waveforms.
+- Initial conditions significantly influence transient temporal behaviour.
+- AR(1) exploration remains predominantly noise-oriented, motivating further investigation of AR(2) resonant behaviour.
+
+These observations are qualitative and require quantitative spectral and statistical validation.
+
+### Phase 06 — Theoretical foundations of pole-based AR(2) synthesis
+
+Derivation of the characteristic equation:
+
+\[
+\lambda^2-\phi_1\lambda-\phi_2=0
+\]
+
+Introduction of complex-conjugate poles:
+
+\[
+\lambda\_{1,2}=re^{\pm j\theta}
+\]
+
+Derivation of the homogeneous solution:
+
+\[
+x[n]=r^n(A\cos(n\theta)+B\sin(n\theta))
+\]
+
+Derivation of the autoregressive coefficients from polar coordinates:
+
+\[
+\phi_1=2r\cos(\theta)
+\]
+
+\[
+\phi_2=-r^2
+\]
+
+This parametrization separates oscillatory persistence from angular frequency in the event domain.
+
+The stochastic process can be interpreted as the superposition of the system responses to successive innovations.
+
+### Pending investigations
+
+- Implementation and perceptual exploration of pole-based AR(2) parametrization.
+- Relationship between pole angle and spectral peak frequency.
+- Independent control of amplitude variance.
+- Minimum breakpoint duration constrained by the audio sampling period.
+- Spectral consequences of stochastic temporal reconstruction.
+- Influence of initial conditions as compositional parameters.
+- Comparison between theoretical predictions and measured statistical properties.
+- Reproducible experiments using controlled random seeds.
