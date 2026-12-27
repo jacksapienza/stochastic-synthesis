@@ -5,6 +5,15 @@
 }.plot(0.01);
 )
 
+
+({
+	DemandEnvGen.ar(Dseq([
+		Dseries(-1, Dwhite(0.01, 0.3, inf), 25),
+		Dseries(1, Dwhite(-0.01, -0.3, inf), 2)],
+	inf),
+	Dwhite(0.1, 0.3, inf)*SampleDur.ir, shape: 1);
+}.plot(0.01);
+)
 // incrementi stocastici e reinizializzazione periodica, terminazione per soglia:
 
 b = Buffer.alloc(s, 3, 1);
@@ -80,7 +89,6 @@ c.getn(0, 3, { |values| values.postln });
 	var writeAmp = Dbufwr(valAmp, c, 0);
 
 	DemandEnvGen.ar(writeAmp, switchDur, shape: 1)*0.4!2;
-
 }.play;
 )
 

@@ -194,3 +194,51 @@ The stochastic process can be interpreted as the superposition of the system res
 - Influence of initial conditions as compositional parameters.
 - Comparison between theoretical predictions and measured statistical properties.
 - Reproducible experiments using controlled random seeds.
+
+## 2026-12-27 — Demand-rate ARMA(2,1) implementation
+
+### Phase 07 — Moving-average component and innovation memory
+
+Implementation of an ARMA(2,1) stochastic breakpoint generator combining second-order autoregressive dynamics with first-order moving-average excitation.
+
+The amplitude recurrence is defined as:
+
+`x[n] = φ₁x[n−1] + φ₂x[n−2] + ε[n] + βε[n−1]`
+
+The autoregressive coefficients retain the pole-based parametrization developed in previous experiments.
+
+### Implementation architecture
+
+- Two buffer cells for circular autoregressive state memory.
+- One additional buffer cell for the previous innovation.
+- Uniformly distributed stochastic innovations.
+- Fixed breakpoint durations.
+- Linear interpolation through DemandEnvGen.
+- Cascaded demand-rate buffer operations.
+
+### Architectural observations
+
+The implementation exploits the return value of Dbufwr to generate, store and propagate the current innovation through a single demand operation.
+
+The previous innovation must be retrieved before the current innovation overwrites the corresponding buffer cell.
+
+This introduces an important distinction between algebraic commutativity and computational evaluation order. Reversing the operands may alter the behaviour of the model because demand-rate operations can produce side effects on the internal state.
+
+### Initial experimental configuration
+
+- Pole radius: 0.98
+- Pole angle: π/16
+- MA coefficient: 0.5
+- Breakpoint duration: 1 ms
+- Innovation distribution: uniform, [-0.1, 0.1]
+- Initial buffer state: [0, 0, 0]
+
+### Further investigations
+
+- Deterministic validation of demand evaluation order.
+- Comparison between theoretical and measured frequency responses.
+- Exploration of positive and negative MA coefficients.
+- Investigation of spectral zeros and pole-zero interactions.
+- Extension to higher-order MA processes.
+- Reintroduction of autoregressive breakpoint durations.
+- Time-varying pole and zero parametrization.
