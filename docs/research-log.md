@@ -242,3 +242,46 @@ This introduces an important distinction between algebraic commutativity and com
 - Extension to higher-order MA processes.
 - Reintroduction of autoregressive breakpoint durations.
 - Time-varying pole and zero parametrization.
+
+## 2026-12-28 — ARMA validation and frequency-domain analysis
+
+### Phase 08 — Deterministic validation
+
+The demand-rate ARMA(2,1) implementation was tested through:
+
+- Isolated MA(1) response using deterministic innovations.
+- Verification of demand-rate evaluation order and innovation memory.
+- Validation of the complete ARMA recurrence.
+- Impulse response analysis and observation of damped oscillatory behaviour.
+
+The tests confirmed the importance of reading the previous innovation before overwriting its buffer location.
+
+### Phase 09 — Impulse response acquisition
+
+A dedicated 256-sample capture buffer was introduced, separate from the recursive state buffer.
+
+Two cascaded Dbufwr operations allow the recursive state to be updated and the resulting output to be recorded through a single demand request.
+
+The captured impulse response was transferred asynchronously from scsynth to sclang for offline numerical analysis.
+
+### Phase 10 — Preliminary frequency-domain validation
+
+Model parameters:
+
+- AR coefficient 1: 1.5
+- AR coefficient 2: −0.7
+- MA coefficient: 0.5
+- Impulse response length: 256 samples
+
+The theoretical DC gain H(1) = 7.5 was successfully matched by summing the captured impulse response.
+
+The Nyquist reference vector was constructed using alternating positive and negative unit values. Its scalar product with the impulse response provides the corresponding DFT coefficient.
+
+### Next steps
+
+- Confirm the numerical Nyquist gain against the analytical transfer function.
+- Implement the complete DFT or FFT of the captured impulse response.
+- Compare measured and analytical magnitude responses.
+- Quantify numerical and truncation errors.
+- Investigate the spectral effects of moving-average coefficients and zero placement.
+- Reintroduce stochastic breakpoint durations after completing fixed-step validation.
