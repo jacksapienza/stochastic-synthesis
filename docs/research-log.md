@@ -285,3 +285,100 @@ The Nyquist reference vector was constructed using alternating positive and nega
 - Quantify numerical and truncation errors.
 - Investigate the spectral effects of moving-average coefficients and zero placement.
 - Reintroduce stochastic breakpoint durations after completing fixed-step validation.
+
+## 2027-01-01 — Full frequency-domain validation
+
+The magnitude response of the demand-rate ARMA(2,1) implementation was validated against its analytical transfer function.
+
+**Experimental configuration**
+
+- AR coefficients: φ₁ = 1.5, φ₂ = −0.7
+- MA coefficient: β₁ = 0.5
+- Impulse response length: 256 samples
+- Frequency bins evaluated: 129 (DC to Nyquist)
+- Spectral analysis: manually implemented DFT
+
+**Numerical results**
+
+| Metric                        |              Value |
+| ----------------------------- | -----------------: |
+| Maximum absolute error        | 1.438362915 × 10⁻⁶ |
+| Mean absolute error (MAE)     | 2.932363951 × 10⁻⁷ |
+| Root mean square error (RMSE) | 4.785895079 × 10⁻⁷ |
+
+The results demonstrate close numerical agreement between the measured and analytical magnitude responses. Residual discrepancies are consistent with finite-precision arithmetic.
+
+This experiment validates the magnitude response of the recursive demand-rate architecture for the tested coefficient configuration. Phase response and time-varying configurations remain outside the scope of this validation.
+
+## 2027-01-01 — Spectral validation and time-varying ARMA(2,2)
+
+### Phase 11 — Full frequency-domain validation
+
+The magnitude response of the demand-rate ARMA(2,1) implementation was compared against its analytical transfer function.
+
+A manual DFT implementation was developed in SuperCollider using real and imaginary sinusoidal reference vectors and scalar products.
+
+Experimental configuration:
+
+- AR coefficients: φ₁ = 1.5, φ₂ = −0.7
+- MA coefficient: β₁ = 0.5
+- Impulse response length: 256 samples
+- Frequency bins: 129, from DC to Nyquist
+
+Numerical results:
+
+| Metric                 |               Value |
+| ---------------------- | ------------------: |
+| Maximum absolute error | 1.4383629149961e-06 |
+| MAE                    | 2.9323639506227e-07 |
+| RMSE                   | 4.7858950791978e-07 |
+
+The results confirm close numerical agreement between the experimental and analytical magnitude responses for the tested configuration.
+
+Figure: `img/ARMA21_magnitude_response_error.png`
+
+### Phase 12 — ARMA(2,2) implementation
+
+The ARMA(2,1) architecture was independently reconstructed and subsequently extended to include a second delayed innovation.
+
+The new implementation uses four memory cells organized into two circular memory structures:
+
+- Cells 0–1: previous output values.
+- Cells 2–3: previous innovations.
+
+Each iteration requires two memory writes. Both delayed innovations must be read before the oldest innovation is overwritten.
+
+The architecture preserves the demand-rate evaluation strategy developed in previous experiments.
+
+### Phase 13 — Time-varying ARMA(2,2) and sound exploration
+
+Initial sound experiments explored independent modulation of pole radius, pole angle and moving-average coefficients.
+
+Experimental configuration:
+
+- Pole radius: sinusoidal modulation at 16 Hz, range 0.01–0.99.
+- Pole angle: initially π, subsequently dynamically modulated.
+- β₁: sinusoidal modulation at 0.7 Hz, range −2 to 2.
+- β₂: sinusoidal modulation at 0.2 Hz, range −1 to 1.
+- Breakpoint duration: 0.0001 seconds.
+- Uniform innovations: −0.1 to 0.1.
+- Linear interpolation.
+
+Dynamic pole-angle modulation produced particularly promising perceptual results.
+
+The nominal oscillation frequency associated with the pole angle and constant breakpoint duration is:
+
+f = θ / (2πd)
+
+This relationship does not necessarily describe the actual spectral maximum under time-varying conditions.
+
+### Pending investigations
+
+- Deterministic validation of the MA(2) component.
+- Further compositional exploration of TV-ARMA(2,2).
+- Stability analysis under time-varying coefficients.
+- Reintroduction of autoregressive breakpoint durations.
+- Polar parametrization of MA(2) zeros: postponed, retained in the research roadmap.
+- ARCH and GARCH models.
+- Markov-switching autoregressive models.
+- Coupled autoregressive processes.
